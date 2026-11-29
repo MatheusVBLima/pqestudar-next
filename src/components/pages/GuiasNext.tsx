@@ -1,7 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useMemo, useState } from "react";
-import { Search, BookOpen } from "lucide-react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { Search, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FeaturedGuideCard } from "@/components/guides/FeaturedGuideCard";
@@ -15,6 +15,9 @@ import { useUserRoles } from "@/hooks/useUserRoles";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Pagination, PaginationContent, PaginationItem, PaginationEllipsis } from "@/components/ui/pagination";
+
+const GUIDES_PER_PAGE = 10;
 
 const GuidesAdminView = lazy(() => import("@/components/pages/GuidesAdminView"));
 
@@ -41,6 +44,8 @@ function GuidesList({
   };
   showFeatured: boolean;
 }) {
+  const [page, setPage] = useState(1);
+  const listStart = useRef<HTMLDivElement>(null);
   const { featuredGuide, listGuides } = useMemo(() => {
     if (!guides.length) return { featuredGuide: null, listGuides: [] as Guide[] };
 
@@ -76,6 +81,43 @@ function GuidesList({
     return { featuredGuide: featured, listGuides: rest };
   }, [guides, showFeatured]);
 
+  const orderedGuides = featuredGuide ? [featuredGuide, ...listGuides] : listGuides;
+  const totalPages = Math.max(1, Math.ceil(orderedGuides.length / GUIDES_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const start = (currentPage - 1) * GUIDES_PER_PAGE;
+  const visibleGuides = orderedGuides.slice(start, start + GUIDES_PER_PAGE);
+  const changePage = (nextPage: number) => {
+    setPage(nextPage);
+    listStart.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    listStart.current?.focus({ preventScroll: true });
+  };
+  const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1)
+    .filter(number => number === 1 || number === totalPages || Math.abs(number - currentPage) <= 1);
+  const renderPagination = (position: string) => totalPages > 1 && (
+    <Pagination aria-label={`Paginação de guias — ${position}`}>
+      <PaginationContent>
+        <PaginationItem>
+          <Button variant="ghost" className="gap-1 px-2 sm:px-3" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)} aria-label="Página anterior">
+            <ChevronLeft className="h-4 w-4" /><span className="hidden sm:inline">Anterior</span>
+          </Button>
+        </PaginationItem>
+        {pageNumbers.map((number, index) => (
+          <PaginationItem key={number} className="flex items-center gap-1">
+            {index > 0 && number - pageNumbers[index - 1] > 1 && <PaginationEllipsis className="w-6" />}
+            <Button className="h-9 w-9" variant={number === currentPage ? "outline" : "ghost"} size="icon" aria-label={`Página ${number}`} aria-current={number === currentPage ? "page" : undefined} onClick={() => changePage(number)}>
+              {number}
+            </Button>
+          </PaginationItem>
+        ))}
+        <PaginationItem>
+          <Button variant="ghost" className="gap-1 px-2 sm:px-3" disabled={currentPage === totalPages} onClick={() => changePage(currentPage + 1)} aria-label="Próxima página">
+            <span className="hidden sm:inline">Próximo</span><ChevronRight className="h-4 w-4" />
+          </Button>
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+
   if (guides.length === 0) {
     return (
       <div className="py-16 text-center">
@@ -86,13 +128,17 @@ function GuidesList({
   }
 
   return (
-    <>
-      {featuredGuide && (
-        <FeaturedGuideCard guide={featuredGuide} showAdmin={showAdmin} {...adminActions} />
-      )}
-      {listGuides.length > 0 && (
+    <div ref={listStart} tabIndex={-1} className="scroll-mt-24 space-y-6 outline-none" data-guide-list>
+      <div className="space-y-3">
+        <p role="status" className="text-center text-sm text-muted-foreground">
+          {start + 1}–{Math.min(start + GUIDES_PER_PAGE, orderedGuides.length)} de {orderedGuides.length} guias
+        </p>
+        {renderPagination("início")}
+      </div>
         <div className="space-y-4">
-          {listGuides.map((guide) => (
+          {visibleGuides.map((guide) => guide.id === featuredGuide?.id ? (
+            <FeaturedGuideCard key={guide.id} guide={guide} showAdmin={showAdmin} {...adminActions} />
+          ) : (
             <GuideListItem
               key={guide.id}
               guide={guide}
@@ -101,8 +147,8 @@ function GuidesList({
             />
           ))}
         </div>
-      )}
-    </>
+      {renderPagination("fim")}
+    </div>
   );
 }
 
@@ -154,6 +200,7 @@ export default function GuiasNext() {
 
     return (
       <GuidesList
+        key={JSON.stringify([categoryFilter, searchTerm])}
         guides={filtered}
         showAdmin={false}
         adminActions={noopAdminActions}

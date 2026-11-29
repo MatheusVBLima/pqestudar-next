@@ -52,6 +52,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
+import { EmailPreviewCanvas } from "@/components/admin/EmailPreviewCanvas";
 import { useTools, type Tool } from "@/hooks/useTools";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -3728,7 +3729,7 @@ export default function AdminEmailsClient() {
                   <p className="break-words text-sm">{preheader || "Sem prévia"}</p>
                 </div>
                 {showPreview && (
-                  <iframe title="Prévia do e-mail" srcDoc={htmlBody} className="h-[600px] min-w-0 w-full rounded-2xl border bg-white" />
+                  <EmailPreviewCanvas html={htmlBody} />
                 )}
               </CardContent>
             </Card>
