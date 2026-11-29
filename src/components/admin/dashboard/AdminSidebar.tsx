@@ -599,6 +599,19 @@ export function AdminSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith('/admin/paginas-concursos')}
+                  data-hover-label="Páginas de concursos"
+                  className={itemClass(pathname.startsWith('/admin/paginas-concursos'))}
+                >
+                  <Link href="/admin/paginas-concursos">
+                    <FileText className="h-4 w-4" />
+                    <span>Páginas de concursos</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

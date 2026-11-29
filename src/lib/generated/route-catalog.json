@@ -246,6 +246,12 @@
     "dynamic": false
   },
   {
+    "path": "/admin/paginas-concursos",
+    "name": "Paginas concursos",
+    "area": "Admin",
+    "dynamic": false
+  },
+  {
     "path": "/admin/premium",
     "name": "Premium",
     "area": "Admin",
@@ -664,6 +670,12 @@
     "name": "Salvos",
     "area": "Site",
     "dynamic": false
+  },
+  {
+    "path": "/selecoes/[address]",
+    "name": "Selecoes · [address]",
+    "area": "Site",
+    "dynamic": true
   },
   {
     "path": "/sobre-pqestudar",
