@@ -130,6 +130,8 @@ type EmailCampaign = {
   last_error: string | null;
   created_at: string;
   sent_at: string | null;
+  sender_email?: string | null;
+  from_moderator_panel?: boolean;
 };
 
 type OverviewResponse = {
@@ -540,6 +542,7 @@ function getStatusLabel(status: string) {
     sent: "Enviado",
     failed: "Falhou",
     test_sent: "Teste enviado",
+    limit_blocked: "Barrado pelo limite",
   };
 
   return labels[status] || status;
@@ -3849,6 +3852,12 @@ export default function AdminEmailsClient() {
                           <div>
                             <p className="font-semibold">{campaign.name}</p>
                             <p className="text-sm text-muted-foreground">{campaign.subject}</p>
+                            {(campaign.sender_email || campaign.from_moderator_panel) && (
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {campaign.sender_email ? `Enviado por ${campaign.sender_email}` : "Enviado"}
+                                {campaign.from_moderator_panel ? " pelo painel do moderador" : ""}
+                              </p>
+                            )}
                             {campaign.last_error && <p className="mt-1 text-xs text-destructive">{campaign.last_error}</p>}
                           </div>
                           <Badge className="w-fit" variant={campaign.status === "failed" ? "destructive" : "secondary"}>

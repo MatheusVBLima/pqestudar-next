@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, FilePenLine, Home, Library, LogIn, LogOut, RotateCcw, Sparkles } from "lucide-react";
+import { BookOpen, FilePenLine, Home, Library, LogIn, LogOut, Mail, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ const items = [
   { title: "Gerenciar guias", href: "/moderador/gerenciar-guias", icon: FilePenLine },
   { title: "Fluxos", href: "/moderador/fluxos", icon: Sparkles },
   { title: "Biblioteca", href: "/moderador/biblioteca", icon: Library },
+  { title: "E-mails", href: "/moderador/emails", icon: Mail },
 ];
 
 export function ModeratorSidebar() {
