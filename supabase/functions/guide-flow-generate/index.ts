@@ -22,6 +22,25 @@ function normalize(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+// Data de hoje no fuso do publico do portal, para o modelo nao errar ano, prazos e edicoes.
+function todayInFortaleza(now = new Date()) {
+  const timeZone = "America/Fortaleza";
+  const iso = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const long = new Intl.DateTimeFormat("pt-BR", {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
+  return { iso, long, year: iso.slice(0, 4) };
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -275,7 +294,15 @@ Regras:
 - Gere entre 2 e 4 prompts no total`
       : "";
 
-    const systemPrompt = `Voce e um editor assistente do portal PqEstudar, especializado em criar guias praticos e educativos para concurseiros.
+    const today = todayInFortaleza();
+
+    const systemPrompt = `Voce e um editor assistente do portal PqEstudar, especializado em criar guias praticos e educativos para estudantes: quem se prepara para o Enem e vestibulares, quem busca programas do governo (como Sisu, ProUni, Fies e Jovem Aprendiz), quem estuda para concursos e quem procura cursos.
+
+## DATA DE HOJE
+Hoje e ${today.long} (${today.iso}, fuso de Fortaleza, UTC-3). O ano corrente e ${today.year}.
+- Use esta data como referencia para ano, edicao, calendario e prazos.
+- Nao assuma outro ano corrente. Se a base factual trouxer datas de uma edicao passada, deixe claro que sao de edicoes anteriores e nao as apresente como prazos atuais.
+- Se nao houver fonte para o calendario da edicao atual, diga que as datas ainda devem ser confirmadas no site oficial, sem inventar.
 
 ## HIERARQUIA DE PRIORIDADE DA GERACAO
 1. Diretrizes editoriais
